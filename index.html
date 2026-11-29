@@ -12,7 +12,7 @@
       <div class="brand">
         <h1>B.Tech CSE &bull; Semester-III Student Hub</h1>
         <p id="header-student-meta" class="subtitle">
-          Scheme 2025&ndash;26 Onwards &bull; 9 Subjects &bull; 24 Credits &bull; 800 Marks
+          PIEMR Scheme 2025&ndash;26 Onwards &bull; 9 Subjects &bull; 24 Credits &bull; 800 Marks
         </p>
       </div>
       <div class="topbar-actions no-print">
@@ -30,12 +30,14 @@
   </header>
 
   <main class="container main-layout">
-    <!-- 1. STUDENT PROFILE -->
+    <!-- 1. STUDENT PROFILE & PRIOR SEMESTERS -->
     <section class="panel" aria-labelledby="profile-heading">
       <div class="section-header">
         <div>
-          <h2 id="profile-heading">Student Profile</h2>
-          <p class="muted">Enter your details below. Everything saves automatically to your browser.</p>
+          <h2 id="profile-heading">Student Profile &amp; Previous Semesters</h2>
+          <p class="muted">
+            Enter your details and previous semester SGPA/credits for exact CGPA calculation (&Sigma;SG<sub>j</sub>&middot;NC<sub>j</sub> / &Sigma;NC<sub>j</sub>).
+          </p>
         </div>
         <span id="profile-saved-msg" class="save-badge"></span>
       </div>
@@ -43,7 +45,7 @@
       <form id="profile-form" class="profile-grid">
         <label class="field">
           <span>Full Name</span>
-          <input type="text" id="student-name" placeholder="e.g., Gaurav Pandey" />
+          <input type="text" id="student-name" placeholder="e.g., Ananya Sharma" />
         </label>
         <label class="field">
           <span>Enrollment / Roll No.</span>
@@ -54,52 +56,64 @@
           <input type="text" id="student-section" placeholder="e.g., CSE-A (2025-26)" />
         </label>
         <label class="field">
-          <span>Prior CGPA (Sem I &amp; II)</span>
-          <input type="number" id="prior-cgpa" min="0" max="10" step="0.01" placeholder="e.g., 8.30" />
-        </label>
-        <label class="field">
-          <span>Prior Completed Credits</span>
-          <input type="number" id="prior-credits" min="0" max="100" step="1" placeholder="e.g., 40" />
-        </label>
-        <label class="field">
           <span>GitHub / Portfolio URL</span>
           <input type="url" id="student-github" placeholder="https://github.com/username" />
+        </label>
+        <label class="field">
+          <span>Sem-I SGPA (SG<sub>1</sub>)</span>
+          <input type="number" id="sem1-sgpa" min="0" max="10" step="0.01" placeholder="e.g., 8.30" />
+        </label>
+        <label class="field">
+          <span>Sem-I Credits (NC<sub>1</sub>)</span>
+          <input type="number" id="sem1-credits" min="0" max="40" step="1" placeholder="e.g., 20" />
+        </label>
+        <label class="field">
+          <span>Sem-II SGPA (SG<sub>2</sub>)</span>
+          <input type="number" id="sem2-sgpa" min="0" max="10" step="0.01" placeholder="e.g., 8.40" />
+        </label>
+        <label class="field">
+          <span>Sem-II Credits (NC<sub>2</sub>)</span>
+          <input type="number" id="sem2-credits" min="0" max="40" step="1" placeholder="e.g., 20" />
         </label>
       </form>
     </section>
 
-    <!-- 2. OFFICIAL SEM-III MARKS & SGPA/CGPA SIMULATOR -->
+    <!-- 2. OFFICIAL SEM-III MARKS, PIEMR GRADES & SGPA/CGPA SIMULATOR -->
     <section class="panel" aria-labelledby="scheme-heading">
       <div class="section-header">
         <div>
-          <h2 id="scheme-heading">Semester-III Scheme Marks, Grade &amp; SGPA Calculator</h2>
+          <h2 id="scheme-heading">Semester-III Scheme Marks, PIEMR Grade &amp; CGPA Calculator</h2>
           <p class="muted">
-            Fill your obtained marks in each active component. Inactive cells (&mdash;) are excluded by the scheme.
+            Absolute marking system rounded to nearest integer. Inactive cells (&mdash;) are excluded by the scheme.
           </p>
         </div>
         <div class="kpi-strip">
           <div class="metric-box">
             <span class="metric-label">Total Marks</span>
             <strong id="kpi-total-marks" class="metric-value">0 / 800</strong>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">Percentage</span>
-            <strong id="kpi-percentage" class="metric-value">0.0%</strong>
+            <small id="kpi-raw-pct" class="metric-sub">0.0% raw</small>
           </div>
           <div class="metric-box">
             <span class="metric-label">Sem-III SGPA</span>
             <strong id="kpi-sgpa" class="metric-value">0.00</strong>
+            <small class="metric-sub">&Sigma;c<sub>i</sub>p<sub>i</sub> / &Sigma;c<sub>i</sub></small>
           </div>
           <div class="metric-box">
-            <span class="metric-label">Projected CGPA</span>
+            <span class="metric-label">Cumulative CGPA</span>
             <strong id="kpi-cgpa" class="metric-value">0.00</strong>
+            <small class="metric-sub">&Sigma;SG<sub>j</sub>NC<sub>j</sub> / &Sigma;NC<sub>j</sub></small>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">CGPA Eq. %</span>
+            <strong id="kpi-eq-pct" class="metric-value">0.0%</strong>
+            <small class="metric-sub">CGPA &times; 10</small>
           </div>
         </div>
       </div>
 
       <div class="table-toolbar no-print">
         <span class="muted">
-          Grade Scale: 90%+ O (10) &bull; 80%+ A+ (9) &bull; 70%+ A (8) &bull; 60%+ B+ (7) &bull; 50%+ B (6) &bull; 40%+ C (5) &bull; &lt;40% F (0)
+          <strong>PIEMR B.Tech Scale:</strong> 91&ndash;100 A+(10) &bull; 81&ndash;90 A(9) &bull; 71&ndash;80 B+(8) &bull; 61&ndash;70 B(7) &bull; 51&ndash;60 C+(6) &bull; 41&ndash;50 C(5) &bull; 31&ndash;40 D(4) &bull; &lt;31 F(0)
         </span>
         <button id="btn-clear-marks" class="btn-link" type="button">Clear All Marks</button>
       </div>
@@ -116,6 +130,7 @@
               <th rowspan="2">Obtained / Max</th>
               <th rowspan="2">L-T-P</th>
               <th rowspan="2">Cr.</th>
+              <th rowspan="2">Status / Flag</th>
               <th rowspan="2">Grade (GP)</th>
             </tr>
             <tr>
@@ -139,13 +154,50 @@
               <td><strong>15-1-12</strong></td>
               <td><strong>24</strong></td>
               <td>&mdash;</td>
+              <td>&mdash;</td>
             </tr>
           </tfoot>
         </table>
       </div>
+
+      <!-- OFFICIAL PIEMR GUIDELINES DRAWER -->
+      <details class="guidelines-box">
+        <summary>Official PIEMR Grading Scale &amp; Important Examination Guidelines</summary>
+        <div class="guidelines-content">
+          <ul class="guidelines-rules">
+            <li><strong>Grade Sheet Errors:</strong> Report any discrepancy to the Controller of Examinations (COE), PIEMR within <strong>15 days</strong> along with the original grade sheet.</li>
+            <li><strong>Revaluation Policy:</strong> Revaluation is allowed in <strong>theory papers only</strong>.</li>
+            <li><strong>Grade Sheet Notations:</strong> <code>#</code> = Grace in subject(s) &bull; <code>&raquo;</code> = Carried forward grade from previous exam &bull; <code>&Phi;</code> = Cancelled under Unfair Means (UFM).</li>
+            <li><strong>Rounding Rule:</strong> Based on absolute marking system rounded to the nearest integer.</li>
+            <li><strong>Formulas:</strong> SGPA = &Sigma;(c<sub>i</sub>&middot;p<sub>i</sub>) / &Sigma;c<sub>i</sub> &bull; CGPA = &Sigma;(SG<sub>j</sub>&middot;NC<sub>j</sub>) / &Sigma;NC<sub>j</sub> &bull; Equivalent Percentage = CGPA &times; 10.</li>
+          </ul>
+          <div class="guidelines-table-wrap">
+            <table class="guidelines-table">
+              <thead>
+                <tr>
+                  <th>Grade</th>
+                  <th>% Marks*</th>
+                  <th>Grade Point</th>
+                  <th>Performance Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>A+</td><td>91&ndash;100</td><td>10</td><td>Outstanding</td></tr>
+                <tr><td>A</td><td>81&ndash;90</td><td>9</td><td>Excellent</td></tr>
+                <tr><td>B+</td><td>71&ndash;80</td><td>8</td><td>Very Good</td></tr>
+                <tr><td>B</td><td>61&ndash;70</td><td>7</td><td>Good</td></tr>
+                <tr><td>C+</td><td>51&ndash;60</td><td>6</td><td>Average</td></tr>
+                <tr><td>C</td><td>41&ndash;50</td><td>5</td><td>Satisfactory</td></tr>
+                <tr><td>D</td><td>31&ndash;40 (B.Tech.)</td><td>4</td><td>Marginal (B.Tech.)</td></tr>
+                <tr><td>F / I / W</td><td>&lt;31 / &mdash;</td><td>0</td><td>Fail / Incomplete / Withdrawal</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
     </section>
 
-    <!-- 3. CONTACT HOURS ATTENDANCE & DEADLINES -->
+    <!-- 3. CONTACT HOURS ATTENDANCE -->
     <section class="panel" aria-labelledby="attendance-heading">
       <div class="section-header">
         <div>
@@ -254,7 +306,6 @@
       </div>
 
       <div class="three-col">
-        <!-- Study & Coding Tracker -->
         <div class="subcard">
           <h3>Coding &amp; Syllabus Prep</h3>
           <div class="counter-row">
@@ -281,7 +332,6 @@
           <ul id="study-list" class="checklist"></ul>
         </div>
 
-        <!-- Custom Daily Habits -->
         <div class="subcard">
           <div class="subcard-header">
             <h3>Daily Habits &amp; Fitness</h3>
@@ -297,7 +347,6 @@
           </button>
         </div>
 
-        <!-- Personal Routine / Meal Planner -->
         <div class="subcard">
           <h3>Daily Schedule &amp; Meal Notes</h3>
           <div class="meal-grid">
@@ -329,7 +378,7 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span id="footer-student">B.Tech CSE Semester-III Academic Hub (2025&ndash;26 Scheme)</span>
+      <span id="footer-student">B.Tech CSE Semester-III Academic Hub (PIEMR 2025&ndash;26 Scheme)</span>
       <a id="footer-github" href="#" target="_blank" rel="noopener noreferrer" class="hidden">Portfolio / GitHub</a>
     </div>
   </footer>

@@ -56,7 +56,7 @@ body {
 }
 
 .container {
-  width: min(1240px, 94%);
+  width: min(1260px, 94%);
   margin-inline: auto;
 }
 
@@ -127,7 +127,7 @@ body {
 /* Profile */
 .profile-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 0.85rem;
 }
 
@@ -266,7 +266,7 @@ textarea:focus {
   border-radius: 10px;
   padding: 0.5rem 0.85rem;
   text-align: center;
-  min-width: 112px;
+  min-width: 122px;
 }
 
 .metric-label {
@@ -278,8 +278,15 @@ textarea:focus {
 }
 
 .metric-value {
+  display: block;
   font-size: 1.18rem;
   color: var(--accent);
+}
+
+.metric-sub {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
 }
 
 /* Official Scheme Table */
@@ -301,14 +308,14 @@ textarea:focus {
 .scheme-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.84rem;
-  min-width: 920px;
+  font-size: 0.83rem;
+  min-width: 1020px;
 }
 
 .scheme-table th,
 .scheme-table td {
   border: 1px solid var(--border);
-  padding: 0.52rem 0.45rem;
+  padding: 0.48rem 0.42rem;
   text-align: center;
   vertical-align: middle;
 }
@@ -325,15 +332,21 @@ textarea:focus {
 
 .scheme-table .text-left {
   text-align: left;
-  padding-left: 0.65rem;
+  padding-left: 0.6rem;
 }
 
 .mark-input {
-  width: 62px;
+  width: 58px;
   text-align: center;
-  padding: 0.3rem 0.35rem;
-  font-size: 0.84rem;
+  padding: 0.28rem 0.3rem;
+  font-size: 0.82rem;
   margin-inline: auto;
+}
+
+.flag-select {
+  width: 104px;
+  padding: 0.28rem 0.3rem;
+  font-size: 0.78rem;
 }
 
 .na-cell {
@@ -343,13 +356,18 @@ textarea:focus {
 
 .grade-pill {
   display: inline-block;
-  min-width: 58px;
+  min-width: 66px;
   padding: 0.18rem 0.45rem;
   border-radius: 999px;
   font-size: 0.76rem;
   font-weight: 700;
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+.grade-pill.grade-marginal {
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .grade-pill.grade-fail {
@@ -360,6 +378,76 @@ textarea:focus {
 .grade-pill.grade-empty {
   background: var(--surface-alt);
   color: var(--muted);
+}
+
+.grade-desc {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 0.18rem;
+}
+
+/* Guidelines Drawer */
+.guidelines-box {
+  margin-top: 1rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+}
+
+.guidelines-box summary {
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.guidelines-content {
+  margin-top: 0.85rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.guidelines-rules {
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.guidelines-rules strong {
+  color: var(--text);
+}
+
+.guidelines-rules code {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  color: var(--text);
+}
+
+.guidelines-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  background: var(--surface);
+}
+
+.guidelines-table th,
+.guidelines-table td {
+  border: 1px solid var(--border);
+  padding: 0.34rem 0.5rem;
+  text-align: left;
+}
+
+.guidelines-table th {
+  background: var(--surface-alt);
 }
 
 /* Attendance Tracker */
@@ -881,7 +969,8 @@ textarea:focus {
     break-inside: avoid;
   }
 
-  .mark-input {
+  .mark-input,
+  .flag-select {
     border: none;
     padding: 0;
   }

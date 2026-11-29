@@ -1,4 +1,4 @@
-const STORAGE_KEY = "btech_cse_sem3_universal_hub_v1";
+const STORAGE_KEY = "btech_cse_sem3_universal_hub_v2";
 
 // Official B.Tech CSE Semester-III Scheme (Applicable from Session 2025-26 onwards)
 const SCHEME_SUBJECTS = [
@@ -93,6 +93,14 @@ function createEmptyMarks() {
   return marks;
 }
 
+function createEmptyFlags() {
+  const flags = {};
+  SCHEME_SUBJECTS.forEach((s) => {
+    flags[s.code] = "";
+  });
+  return flags;
+}
+
 function createEmptyAttendance() {
   const att = {};
   SCHEME_SUBJECTS.forEach((s) => {
@@ -110,11 +118,14 @@ function createBlankState() {
       name: "",
       enroll: "",
       section: "",
-      priorCgpa: "",
-      priorCredits: 40,
-      github: ""
+      github: "",
+      sem1Sgpa: "",
+      sem1Credits: 20,
+      sem2Sgpa: "",
+      sem2Credits: 20
     },
     marks: createEmptyMarks(),
+    flags: createEmptyFlags(),
     attendance: createEmptyAttendance(),
     deadlines: [],
     projects: [],
@@ -148,15 +159,17 @@ function createDemoState() {
     name: "Aarav Verma",
     enroll: "0863CS251042",
     section: "CSE-A (2025-26)",
-    priorCgpa: 8.3,
-    priorCredits: 40,
-    github: "https://github.com/example-student"
+    github: "https://github.com/example-student",
+    sem1Sgpa: 8.3,
+    sem1Credits: 20,
+    sem2Sgpa: 8.4,
+    sem2Credits: 20
   };
   demo.marks = {
     P25BT301CS: { thEnd: 56, thMid: 17, thQuiz: 9, prEnd: "", prLab: "" },
     P25BT302CS: { thEnd: 54, thMid: 16, thQuiz: 8, prEnd: "", prLab: "" },
     P25CS303: { thEnd: 58, thMid: 18, thQuiz: 9, prEnd: "", prLab: "" },
-    P25CS304: { thEnd: 61, thMid: 19, thQuiz: 9, prEnd: 27, prLab: 18 },
+    P25CS304: { thEnd: 62, thMid: 19, thQuiz: 9, prEnd: 28, prLab: 19 },
     P25CS305: { thEnd: 59, thMid: 17, thQuiz: 9, prEnd: 26, prLab: 18 },
     P25CS306: { thEnd: "", thMid: "", thQuiz: "", prEnd: 27, prLab: 19 },
     P25CS309: { thEnd: "", thMid: "", thQuiz: "", prEnd: 28, prLab: 19 },
@@ -186,8 +199,8 @@ function createDemoState() {
       status: "Completed",
       date: "2026-11",
       tech: ["HTML5", "CSS Grid", "JavaScript", "LocalStorage"],
-      summary: "Interactive client-side dashboard modeling the B.Tech CSE Sem-III credit and marking scheme.",
-      notes: "Built for P25CS309 practical evaluation with real-time SGPA/CGPA computation, 75% attendance tracking, and JSON export.",
+      summary: "Interactive client-side dashboard modeling the PIEMR B.Tech CSE Sem-III scheme and grading rules.",
+      notes: "Built for P25CS309 practical evaluation with absolute rounding, SGPA/CGPA computation, 75% attendance tracking, and JSON backup.",
       repo: "https://github.com/example-student"
     },
     {
@@ -243,6 +256,7 @@ function loadState() {
       ...parsed,
       profile: { ...base.profile, ...(parsed.profile || {}) },
       marks: { ...base.marks, ...(parsed.marks || {}) },
+      flags: { ...base.flags, ...(parsed.flags || {}) },
       attendance: { ...base.attendance, ...(parsed.attendance || {}) },
       routine: { ...base.routine, ...(parsed.routine || {}) }
     };
@@ -263,14 +277,27 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
-function getGradeFromPercent(pct) {
-  if (pct >= 90) return { letter: "O", gp: 10 };
-  if (pct >= 80) return { letter: "A+", gp: 9 };
-  if (pct >= 70) return { letter: "A", gp: 8 };
-  if (pct >= 60) return { letter: "B+", gp: 7 };
-  if (pct >= 50) return { letter: "B", gp: 6 };
-  if (pct >= 40) return { letter: "C", gp: 5 };
-  return { letter: "F", gp: 0 };
+// Official PIEMR B.Tech Absolute Grading System (rounded to nearest integer)
+function getPiemrGrade(rawPercent, flag = "") {
+  if (flag === "I") return { letter: "I", gp: 0, desc: "Incomplete", tone: "fail" };
+  if (flag === "W") return { letter: "W", gp: 0, desc: "Withdrawal", tone: "fail" };
+  if (flag === "Φ") return { letter: "Φ", gp: 0, desc: "Cancelled (UFM)", tone: "fail" };
+
+  const rounded = Math.round(rawPercent);
+  let base;
+  if (rounded >= 91) base = { letter: "A+", gp: 10, desc: "Outstanding", tone: "normal" };
+  else if (rounded >= 81) base = { letter: "A", gp: 9, desc: "Excellent", tone: "normal" };
+  else if (rounded >= 71) base = { letter: "B+", gp: 8, desc: "Very Good", tone: "normal" };
+  else if (rounded >= 61) base = { letter: "B", gp: 7, desc: "Good", tone: "normal" };
+  else if (rounded >= 51) base = { letter: "C+", gp: 6, desc: "Average", tone: "normal" };
+  else if (rounded >= 41) base = { letter: "C", gp: 5, desc: "Satisfactory", tone: "normal" };
+  else if (rounded >= 31) base = { letter: "D", gp: 4, desc: "Marginal (B.Tech.)", tone: "marginal" };
+  else base = { letter: "F", gp: 0, desc: "Fail", tone: "fail" };
+
+  if (flag === "#" || flag === "»") {
+    base.letter = `${base.letter}${flag}`;
+  }
+  return base;
 }
 
 function applyTheme() {
@@ -284,20 +311,22 @@ function renderProfile() {
   document.getElementById("student-name").value = p.name;
   document.getElementById("student-enroll").value = p.enroll;
   document.getElementById("student-section").value = p.section;
-  document.getElementById("prior-cgpa").value = p.priorCgpa;
-  document.getElementById("prior-credits").value = p.priorCredits;
   document.getElementById("student-github").value = p.github;
+  document.getElementById("sem1-sgpa").value = p.sem1Sgpa;
+  document.getElementById("sem1-credits").value = p.sem1Credits;
+  document.getElementById("sem2-sgpa").value = p.sem2Sgpa;
+  document.getElementById("sem2-credits").value = p.sem2Credits;
 
   const metaParts = [];
   if (p.name) metaParts.push(p.name);
   if (p.enroll) metaParts.push(p.enroll);
   if (p.section) metaParts.push(p.section);
-  metaParts.push("B.Tech CSE Sem-III (2025–26 Scheme)");
+  metaParts.push("PIEMR B.Tech CSE Sem-III (2025–26 Scheme)");
   document.getElementById("header-student-meta").textContent = metaParts.join(" • ");
 
   document.getElementById("footer-student").textContent = p.name
     ? `${p.name}${p.enroll ? " (" + p.enroll + ")" : ""} • B.Tech CSE Semester-III`
-    : "B.Tech CSE Semester-III Academic Hub (2025–26 Scheme)";
+    : "B.Tech CSE Semester-III Academic Hub (PIEMR 2025–26 Scheme)";
 
   const ghLink = document.getElementById("footer-github");
   if (p.github) {
@@ -315,6 +344,8 @@ function buildMarksTable() {
 
   tbody.innerHTML = SCHEME_SUBJECTS.map((sub) => {
     const m = state.marks[sub.code] || {};
+    const currentFlag = (state.flags && state.flags[sub.code]) || "";
+
     const cells = fields
       .map((field) => {
         const maxVal = sub.max[field];
@@ -351,7 +382,20 @@ function buildMarksTable() {
         <td><strong data-row-total="${sub.code}">0</strong> / ${sub.totalMax}</td>
         <td>${ltp}</td>
         <td>${sub.credits}</td>
-        <td><span class="grade-pill grade-empty" data-row-grade="${sub.code}">&mdash;</span></td>
+        <td>
+          <select class="flag-select" data-flag-code="${sub.code}" aria-label="Status flag for ${escapeHtml(sub.name)}">
+            <option value="" ${currentFlag === "" ? "selected" : ""}>Regular</option>
+            <option value="#" ${currentFlag === "#" ? "selected" : ""}># Grace</option>
+            <option value="»" ${currentFlag === "»" ? "selected" : ""}>» Carried Fwd</option>
+            <option value="I" ${currentFlag === "I" ? "selected" : ""}>I Incomplete</option>
+            <option value="W" ${currentFlag === "W" ? "selected" : ""}>W Withdrawal</option>
+            <option value="Φ" ${currentFlag === "Φ" ? "selected" : ""}>Φ UFM</option>
+          </select>
+        </td>
+        <td>
+          <span class="grade-pill grade-empty" data-row-grade="${sub.code}">&mdash;</span>
+          <small class="grade-desc" data-row-desc="${sub.code}"></small>
+        </td>
       </tr>
     `;
   }).join("");
@@ -361,18 +405,20 @@ function buildMarksTable() {
 
 function updateMarksSummary() {
   const totals = { thEnd: 0, thMid: 0, thQuiz: 0, prEnd: 0, prLab: 0, grand: 0 };
-  let totalCredits = 0;
-  let weightedGradePoints = 0;
-  let anySubjectHasInput = false;
+  let sem3Credits = 0;
+  let sem3WeightedGP = 0;
+  let anySubjectEvaluated = false;
 
   SCHEME_SUBJECTS.forEach((sub) => {
     const m = state.marks[sub.code] || {};
+    const flag = (state.flags && state.flags[sub.code]) || "";
+    const isZeroOverride = flag === "I" || flag === "W" || flag === "Φ";
     const activeFields = ["thEnd", "thMid", "thQuiz", "prEnd", "prLab"].filter(
       (f) => sub.max[f] > 0
     );
 
     let subObt = 0;
-    let hasInput = false;
+    let hasMarks = false;
 
     activeFields.forEach((f) => {
       const raw = m[f];
@@ -380,7 +426,7 @@ function updateMarksSummary() {
         const val = Math.min(sub.max[f], Math.max(0, Number(raw)));
         subObt += val;
         totals[f] += val;
-        hasInput = true;
+        hasMarks = true;
       }
     });
 
@@ -388,22 +434,39 @@ function updateMarksSummary() {
 
     const totalEl = document.querySelector(`[data-row-total="${sub.code}"]`);
     const gradeEl = document.querySelector(`[data-row-grade="${sub.code}"]`);
-    if (totalEl) totalEl.textContent = Number.isInteger(subObt) ? subObt : subObt.toFixed(1);
+    const descEl = document.querySelector(`[data-row-desc="${sub.code}"]`);
 
-    if (hasInput) {
-      anySubjectHasInput = true;
-      const pct = (subObt / sub.totalMax) * 100;
-      const { letter, gp } = getGradeFromPercent(pct);
-      totalCredits += sub.credits;
-      weightedGradePoints += gp * sub.credits;
+    if (totalEl) totalEl.textContent = formatNum(subObt);
+
+    if (hasMarks || isZeroOverride) {
+      anySubjectEvaluated = true;
+      const rawPct = (subObt / sub.totalMax) * 100;
+      const grade = getPiemrGrade(rawPct, flag);
+
+      sem3Credits += sub.credits;
+      sem3WeightedGP += grade.gp * sub.credits;
 
       if (gradeEl) {
-        gradeEl.textContent = `${letter} (${gp})`;
-        gradeEl.className = `grade-pill ${letter === "F" ? "grade-fail" : ""}`;
+        gradeEl.textContent = `${grade.letter} (${grade.gp})`;
+        gradeEl.className = `grade-pill ${
+          grade.tone === "fail"
+            ? "grade-fail"
+            : grade.tone === "marginal"
+            ? "grade-marginal"
+            : ""
+        }`;
       }
-    } else if (gradeEl) {
-      gradeEl.textContent = "—";
-      gradeEl.className = "grade-pill grade-empty";
+      if (descEl) {
+        descEl.textContent = isZeroOverride
+          ? grade.desc
+          : `${Math.round(rawPct)}% • ${grade.desc}`;
+      }
+    } else {
+      if (gradeEl) {
+        gradeEl.textContent = "—";
+        gradeEl.className = "grade-pill grade-empty";
+      }
+      if (descEl) descEl.textContent = "";
     }
   });
 
@@ -414,25 +477,41 @@ function updateMarksSummary() {
   document.getElementById("sum-pr-lab").textContent = formatNum(totals.prLab);
   document.getElementById("sum-total-obt").textContent = formatNum(totals.grand);
 
-  const overallPct = (totals.grand / 800) * 100;
-  const sgpa = anySubjectHasInput && totalCredits > 0 ? weightedGradePoints / totalCredits : 0;
+  const rawMarksPct = (totals.grand / 800) * 100;
+  const sem3Sgpa = anySubjectEvaluated && sem3Credits > 0 ? sem3WeightedGP / sem3Credits : 0;
 
-  const priorCgpa = Number(state.profile.priorCgpa);
-  const priorCredits = Number(state.profile.priorCredits) || 0;
-  let projectedCgpa = sgpa;
+  // PIEMR CGPA formula: sum(SG_j * NC_j) / sum(NC_j)
+  let cgpaNumerator = 0;
+  let cgpaDenominator = 0;
 
-  if (!Number.isNaN(priorCgpa) && state.profile.priorCgpa !== "" && priorCredits > 0) {
-    if (anySubjectHasInput && totalCredits > 0) {
-      projectedCgpa = (priorCgpa * priorCredits + sgpa * totalCredits) / (priorCredits + totalCredits);
-    } else {
-      projectedCgpa = priorCgpa;
-    }
+  const s1 = Number(state.profile.sem1Sgpa);
+  const c1 = Number(state.profile.sem1Credits);
+  if (state.profile.sem1Sgpa !== "" && !Number.isNaN(s1) && c1 > 0) {
+    cgpaNumerator += s1 * c1;
+    cgpaDenominator += c1;
   }
 
+  const s2 = Number(state.profile.sem2Sgpa);
+  const c2 = Number(state.profile.sem2Credits);
+  if (state.profile.sem2Sgpa !== "" && !Number.isNaN(s2) && c2 > 0) {
+    cgpaNumerator += s2 * c2;
+    cgpaDenominator += c2;
+  }
+
+  if (anySubjectEvaluated && sem3Credits > 0) {
+    cgpaNumerator += sem3Sgpa * sem3Credits;
+    cgpaDenominator += sem3Credits;
+  }
+
+  const cgpa = cgpaDenominator > 0 ? cgpaNumerator / cgpaDenominator : 0;
+  // PIEMR Conversion: Equivalent percentage marks = CGPA obtained * 10
+  const equivalentPct = cgpa * 10;
+
   document.getElementById("kpi-total-marks").textContent = `${formatNum(totals.grand)} / 800`;
-  document.getElementById("kpi-percentage").textContent = `${overallPct.toFixed(1)}%`;
-  document.getElementById("kpi-sgpa").textContent = sgpa.toFixed(2);
-  document.getElementById("kpi-cgpa").textContent = projectedCgpa.toFixed(2);
+  document.getElementById("kpi-raw-pct").textContent = `${rawMarksPct.toFixed(1)}% raw`;
+  document.getElementById("kpi-sgpa").textContent = sem3Sgpa.toFixed(2);
+  document.getElementById("kpi-cgpa").textContent = cgpa.toFixed(2);
+  document.getElementById("kpi-eq-pct").textContent = `${equivalentPct.toFixed(1)}%`;
 }
 
 function formatNum(num) {
@@ -681,7 +760,6 @@ function renderAll() {
 }
 
 function setupEventListeners() {
-  // Topbar controls
   document.getElementById("theme-toggle").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
     saveState();
@@ -712,7 +790,7 @@ function setupEventListeners() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${slug || "student"}-cse-sem3-hub.json`;
+    a.download = `${slug || "student"}-piemr-cse-sem3.json`;
     a.click();
     URL.revokeObjectURL(url);
   });
@@ -730,6 +808,7 @@ function setupEventListeners() {
           ...imported,
           profile: { ...base.profile, ...(imported.profile || {}) },
           marks: { ...base.marks, ...(imported.marks || {}) },
+          flags: { ...base.flags, ...(imported.flags || {}) },
           attendance: { ...base.attendance, ...(imported.attendance || {}) },
           routine: { ...base.routine, ...(imported.routine || {}) }
         };
@@ -743,16 +822,17 @@ function setupEventListeners() {
     reader.readAsText(file);
   });
 
-  // Profile autosave
   let profileTimer;
   document.getElementById("profile-form").addEventListener("input", () => {
     state.profile = {
       name: document.getElementById("student-name").value.trim(),
       enroll: document.getElementById("student-enroll").value.trim(),
       section: document.getElementById("student-section").value.trim(),
-      priorCgpa: document.getElementById("prior-cgpa").value,
-      priorCredits: Number(document.getElementById("prior-credits").value) || 0,
-      github: document.getElementById("student-github").value.trim()
+      github: document.getElementById("student-github").value.trim(),
+      sem1Sgpa: document.getElementById("sem1-sgpa").value,
+      sem1Credits: Number(document.getElementById("sem1-credits").value) || 0,
+      sem2Sgpa: document.getElementById("sem2-sgpa").value,
+      sem2Credits: Number(document.getElementById("sem2-credits").value) || 0
     };
     saveState();
     renderProfile();
@@ -766,7 +846,6 @@ function setupEventListeners() {
     }, 1500);
   });
 
-  // Marks inputs (in-place update keeps keyboard focus smooth)
   document.getElementById("marks-tbody").addEventListener("input", (e) => {
     const input = e.target.closest(".mark-input");
     if (!input) return;
@@ -793,13 +872,23 @@ function setupEventListeners() {
     updateMarksSummary();
   });
 
+  document.getElementById("marks-tbody").addEventListener("change", (e) => {
+    const select = e.target.closest(".flag-select");
+    if (!select) return;
+    const code = select.dataset.flagCode;
+    if (!state.flags) state.flags = createEmptyFlags();
+    state.flags[code] = select.value;
+    saveState();
+    updateMarksSummary();
+  });
+
   document.getElementById("btn-clear-marks").addEventListener("click", () => {
     state.marks = createEmptyMarks();
+    state.flags = createEmptyFlags();
     saveState();
     buildMarksTable();
   });
 
-  // Attendance buttons
   document.getElementById("attendance-grid").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-att-code]");
     if (!btn) return;
@@ -818,7 +907,6 @@ function setupEventListeners() {
     renderAttendance();
   });
 
-  // Deadlines
   document.getElementById("deadline-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const subject = document.getElementById("deadline-subject").value;
@@ -848,7 +936,6 @@ function setupEventListeners() {
     }
   });
 
-  // Projects
   document.getElementById("toggle-add-project").addEventListener("click", () => {
     document.getElementById("add-project-form").classList.toggle("hidden");
   });
@@ -908,7 +995,6 @@ function setupEventListeners() {
     modal.close();
   });
 
-  // Study checklist
   document.getElementById("study-inc").addEventListener("click", () => {
     state.studyCount += 1;
     saveState();
@@ -944,7 +1030,6 @@ function setupEventListeners() {
     }
   });
 
-  // Habits
   document.getElementById("habit-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const label = document.getElementById("habit-input").value.trim();
@@ -975,7 +1060,6 @@ function setupEventListeners() {
     renderHabits();
   });
 
-  // Routine
   document.getElementById("save-routine-btn").addEventListener("click", () => {
     state.routine = {
       morning: document.getElementById("routine-morning").value.trim(),
