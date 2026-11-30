@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>B.Tech CSE Semester-III Academic &amp; Project Hub</title>
+  <title>PIEMR Multi-Branch Academic &amp; Replacement Attendance Hub</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <h1>B.Tech CSE &bull; Semester-III Student Hub</h1>
+        <h1>PIEMR Multi-Branch Academic Hub</h1>
         <p id="header-student-meta" class="subtitle">
-          PIEMR Scheme 2025&ndash;26 Onwards &bull; 9 Subjects &bull; 24 Credits &bull; 800 Marks
+          Official CSE Sem-III Scheme &bull; Other Branch Criteria Upload &bull; Replacement Attendance
         </p>
       </div>
       <div class="topbar-actions no-print">
@@ -30,13 +30,13 @@
   </header>
 
   <main class="container main-layout">
-    <!-- 1. STUDENT PROFILE & PRIOR SEMESTERS -->
+    <!-- 1. STUDENT PROFILE & PREVIOUS SEMESTERS -->
     <section class="panel" aria-labelledby="profile-heading">
       <div class="section-header">
         <div>
           <h2 id="profile-heading">Student Profile &amp; Previous Semesters</h2>
           <p class="muted">
-            Enter your details and previous semester SGPA/credits for exact CGPA calculation (&Sigma;SG<sub>j</sub>&middot;NC<sub>j</sub> / &Sigma;NC<sub>j</sub>).
+            Supports any branch and semester. Prior semesters calculate cumulative CGPA (&Sigma;SG<sub>j</sub>&middot;NC<sub>j</sub> / &Sigma;NC<sub>j</sub>).
           </p>
         </div>
         <span id="profile-saved-msg" class="save-badge"></span>
@@ -52,39 +52,45 @@
           <input type="text" id="student-enroll" placeholder="e.g., 0863CS251001" />
         </label>
         <label class="field">
+          <span>Branch &amp; Semester</span>
+          <input type="text" id="student-branch" placeholder="e.g., CSE Sem-III / ECE Sem-V" />
+        </label>
+        <label class="field">
+          <span>Programme (Grading Rule)</span>
+          <select id="student-programme">
+            <option value="B.Tech">B.Tech. (Marginal D: 31&ndash;40%)</option>
+            <option value="M.Tech">M.Tech. (Marginal D: 40% Only)</option>
+          </select>
+        </label>
+        <label class="field">
           <span>Section / Batch</span>
-          <input type="text" id="student-section" placeholder="e.g., CSE-A (2025-26)" />
+          <input type="text" id="student-section" placeholder="e.g., Section A (2025-26)" />
         </label>
         <label class="field">
           <span>GitHub / Portfolio URL</span>
           <input type="url" id="student-github" placeholder="https://github.com/username" />
         </label>
-        <label class="field">
-          <span>Sem-I SGPA (SG<sub>1</sub>)</span>
-          <input type="number" id="sem1-sgpa" min="0" max="10" step="0.01" placeholder="e.g., 8.30" />
-        </label>
-        <label class="field">
-          <span>Sem-I Credits (NC<sub>1</sub>)</span>
-          <input type="number" id="sem1-credits" min="0" max="40" step="1" placeholder="e.g., 20" />
-        </label>
-        <label class="field">
-          <span>Sem-II SGPA (SG<sub>2</sub>)</span>
-          <input type="number" id="sem2-sgpa" min="0" max="10" step="0.01" placeholder="e.g., 8.40" />
-        </label>
-        <label class="field">
-          <span>Sem-II Credits (NC<sub>2</sub>)</span>
-          <input type="number" id="sem2-credits" min="0" max="40" step="1" placeholder="e.g., 20" />
-        </label>
       </form>
+
+      <div class="prior-sem-box">
+        <div class="prior-sem-header">
+          <div>
+            <h3>Previous Semesters (For Cumulative CGPA)</h3>
+            <small class="muted">Add or remove completed semesters to compute exact CGPA.</small>
+          </div>
+          <button id="btn-add-prior-sem" class="btn btn-outline no-print" type="button">+ Add Previous Semester</button>
+        </div>
+        <div id="prior-sem-list" class="prior-sem-list"></div>
+      </div>
     </section>
 
-    <!-- 2. OFFICIAL SEM-III MARKS, PIEMR GRADES & SGPA/CGPA SIMULATOR -->
+    <!-- 2. DUAL-MODE CGPA CALCULATOR (CSE SEM-III OR OTHER BRANCH CRITERIA UPLOAD) -->
     <section class="panel" aria-labelledby="scheme-heading">
       <div class="section-header">
         <div>
-          <h2 id="scheme-heading">Semester-III Scheme Marks, PIEMR Grade &amp; CGPA Calculator</h2>
-          <p class="muted">
-            Absolute marking system rounded to nearest integer. Inactive cells (&mdash;) are excluded by the scheme.
+          <h2 id="scheme-heading">SGPA &amp; CGPA Calculator (CSE Sem-III &amp; Other Branch Upload)</h2>
+          <p id="active-scheme-subtitle" class="muted">
+            Active Scheme: B.Tech CSE Semester-III (2025&ndash;26 Scheme)
           </p>
         </div>
         <div class="kpi-strip">
@@ -94,7 +100,7 @@
             <small id="kpi-raw-pct" class="metric-sub">0.0% raw</small>
           </div>
           <div class="metric-box">
-            <span class="metric-label">Sem-III SGPA</span>
+            <span class="metric-label">Current SGPA</span>
             <strong id="kpi-sgpa" class="metric-value">0.00</strong>
             <small class="metric-sub">&Sigma;c<sub>i</sub>p<sub>i</sub> / &Sigma;c<sub>i</sub></small>
           </div>
@@ -111,11 +117,123 @@
         </div>
       </div>
 
+      <!-- MODE SWITCHER -->
+      <div class="mode-switcher no-print" role="tablist" aria-label="Choose Branch Scheme Mode">
+        <button id="mode-btn-cse" class="mode-btn active" data-scheme-mode="cse" type="button">
+          Option 1: CSE Semester-III (Official Scheme)
+        </button>
+        <button id="mode-btn-other" class="mode-btn" data-scheme-mode="other" type="button">
+          Option 2: Other Branch / Upload Subject Criteria
+        </button>
+      </div>
+
+      <!-- OTHER BRANCH UPLOADER & BUILDER WORKSPACE -->
+      <div id="other-branch-panel" class="other-branch-panel hidden no-print">
+        <div class="other-branch-top">
+          <label class="field branch-title-field">
+            <span>Custom Branch / Semester Title</span>
+            <input type="text" id="other-branch-title" placeholder="e.g., B.Tech ECE Semester-IV / Mechanical Sem-III" />
+          </label>
+          <div class="scheme-controls-left">
+            <label class="btn btn-primary file-btn">
+              Upload Criteria (CSV / JSON)
+              <input id="upload-scheme-file" type="file" accept=".csv,.json,text/csv,application/json" hidden />
+            </label>
+            <label class="btn btn-outline file-btn">
+              View Scheme Image
+              <input id="upload-scheme-image" type="file" accept="image/*" hidden />
+            </label>
+            <button id="btn-download-template" class="btn btn-outline" type="button">CSV Template</button>
+            <button id="btn-toggle-paste" class="btn btn-outline" type="button">Paste from Excel/PDF</button>
+            <button id="btn-toggle-custom-subject" class="btn btn-outline" type="button">+ Add Subject</button>
+            <button id="btn-load-sample-branch" class="btn btn-outline" type="button">Load ECE Sample</button>
+            <button id="btn-clear-other-subjects" class="btn btn-danger-outline" type="button">Clear List</button>
+          </div>
+        </div>
+
+        <!-- SIDE-BY-SIDE SCHEME PHOTO VIEWER -->
+        <div id="scheme-image-preview-wrap" class="scheme-image-wrap hidden">
+          <div class="scheme-image-head">
+            <strong>Uploaded Branch Scheme Image (Reference View)</strong>
+            <button id="btn-close-scheme-image" class="btn-link" type="button">Hide Image</button>
+          </div>
+          <img id="scheme-image-preview" alt="Uploaded branch subject scheme" />
+        </div>
+
+        <!-- PASTE TABLE DATA BOX -->
+        <form id="paste-scheme-form" class="sub-drawer hidden">
+          <h4>Paste Subject Criteria Rows (from Excel, Google Sheets, or CSV)</h4>
+          <p class="muted">
+            Columns: <code>Code, Category, Name, ThEnd, ThMid, ThQuiz, PrEnd, PrLab, L, T, P, Credits</code> (comma or tab separated).
+          </p>
+          <textarea id="paste-scheme-text" rows="4" placeholder="P25EC301, BSC-5, Mathematics-III, 70, 20, 10, 0, 0, 3, 1, 0, 4&#10;P25EC302, PCC-1, Electronic Devices, 70, 20, 10, 30, 20, 3, 0, 2, 4"></textarea>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Import Pasted Subjects</button>
+          </div>
+        </form>
+
+        <!-- MANUAL ADD SUBJECT FORM -->
+        <form id="custom-subject-form" class="sub-drawer hidden">
+          <h4>Add Subject Criteria Manually</h4>
+          <div class="form-grid">
+            <label class="field">
+              <span>Subject Code *</span>
+              <input type="text" id="cs-code" placeholder="e.g., P25ME301" required />
+            </label>
+            <label class="field">
+              <span>Category</span>
+              <input type="text" id="cs-category" placeholder="e.g., PCC-1" value="PCC" />
+            </label>
+            <label class="field">
+              <span>Subject Name *</span>
+              <input type="text" id="cs-name" placeholder="e.g., Engineering Thermodynamics" required />
+            </label>
+            <label class="field">
+              <span>Credits *</span>
+              <input type="number" id="cs-credits" min="0.5" max="12" step="0.5" value="4" required />
+            </label>
+            <label class="field">
+              <span>Theory End Sem Max</span>
+              <input type="number" id="cs-th-end" min="0" max="200" value="70" />
+            </label>
+            <label class="field">
+              <span>Theory Mid Sem Max</span>
+              <input type="number" id="cs-th-mid" min="0" max="100" value="20" />
+            </label>
+            <label class="field">
+              <span>Quiz / Assignment Max</span>
+              <input type="number" id="cs-th-quiz" min="0" max="100" value="10" />
+            </label>
+            <label class="field">
+              <span>Practical End Sem Max</span>
+              <input type="number" id="cs-pr-end" min="0" max="100" value="0" />
+            </label>
+            <label class="field">
+              <span>Labwork / Sessional Max</span>
+              <input type="number" id="cs-pr-lab" min="0" max="100" value="0" />
+            </label>
+            <label class="field">
+              <span>Weekly Hours (L / T / P)</span>
+              <div class="ltp-inputs">
+                <input type="number" id="cs-l" min="0" max="10" value="3" title="Lectures/week" aria-label="Lectures" />
+                <input type="number" id="cs-t" min="0" max="10" value="0" title="Tutorials/week" aria-label="Tutorials" />
+                <input type="number" id="cs-p" min="0" max="10" value="0" title="Practicals/week" aria-label="Practicals" />
+              </div>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Subject to Other Branch Scheme</button>
+          </div>
+        </form>
+      </div>
+
+      <p id="scheme-upload-feedback" class="feedback-banner hidden"></p>
+
       <div class="table-toolbar no-print">
         <span class="muted">
-          <strong>PIEMR B.Tech Scale:</strong> 91&ndash;100 A+(10) &bull; 81&ndash;90 A(9) &bull; 71&ndash;80 B+(8) &bull; 61&ndash;70 B(7) &bull; 51&ndash;60 C+(6) &bull; 41&ndash;50 C(5) &bull; 31&ndash;40 D(4) &bull; &lt;31 F(0)
+          <strong>PIEMR Scale (Rounded Integer %):</strong> 91&ndash;100 A+(10) &bull; 81&ndash;90 A(9) &bull; 71&ndash;80 B+(8) &bull; 61&ndash;70 B(7) &bull; 51&ndash;60 C+(6) &bull; 41&ndash;50 C(5) &bull; D(4) &bull; F/I/W(0)
         </span>
-        <button id="btn-clear-marks" class="btn-link" type="button">Clear All Marks</button>
+        <button id="btn-clear-marks" class="btn-link" type="button">Clear Current Marks</button>
       </div>
 
       <div class="table-wrap">
@@ -132,29 +250,31 @@
               <th rowspan="2">Cr.</th>
               <th rowspan="2">Status / Flag</th>
               <th rowspan="2">Grade (GP)</th>
+              <th rowspan="2" id="th-remove-col" class="no-print">Rem.</th>
             </tr>
             <tr>
-              <th>End Sem<br /><small>(70)</small></th>
-              <th>Mid Sem<br /><small>(20)</small></th>
-              <th>Quiz/Asgn<br /><small>(10)</small></th>
-              <th>End Sem<br /><small>(30)</small></th>
-              <th>Lab/Sess.<br /><small>(20 / 50)</small></th>
+              <th>End Sem</th>
+              <th>Mid Sem</th>
+              <th>Quiz/Asgn</th>
+              <th>End Sem</th>
+              <th>Lab/Sess.</th>
             </tr>
           </thead>
           <tbody id="marks-tbody"></tbody>
           <tfoot>
             <tr>
-              <td colspan="3" class="text-left"><strong>Semester-III Total</strong></td>
-              <td><strong id="sum-th-end">0</strong> / 350</td>
-              <td><strong id="sum-th-mid">0</strong> / 100</td>
-              <td><strong id="sum-th-quiz">0</strong> / 50</td>
-              <td><strong id="sum-pr-end">0</strong> / 150</td>
-              <td><strong id="sum-pr-lab">0</strong> / 150</td>
-              <td><strong id="sum-total-obt">0</strong> / 800</td>
-              <td><strong>15-1-12</strong></td>
-              <td><strong>24</strong></td>
+              <td colspan="3" class="text-left"><strong>Scheme Total</strong></td>
+              <td><strong id="sum-th-end">0</strong> / <span id="max-th-end">0</span></td>
+              <td><strong id="sum-th-mid">0</strong> / <span id="max-th-mid">0</span></td>
+              <td><strong id="sum-th-quiz">0</strong> / <span id="max-th-quiz">0</span></td>
+              <td><strong id="sum-pr-end">0</strong> / <span id="max-pr-end">0</span></td>
+              <td><strong id="sum-pr-lab">0</strong> / <span id="max-pr-lab">0</span></td>
+              <td><strong id="sum-total-obt">0</strong> / <span id="max-total">0</span></td>
+              <td><strong id="max-ltp">0-0-0</strong></td>
+              <td><strong id="max-credits">0</strong></td>
               <td>&mdash;</td>
               <td>&mdash;</td>
+              <td id="tf-remove-col" class="no-print">&mdash;</td>
             </tr>
           </tfoot>
         </table>
@@ -162,14 +282,14 @@
 
       <!-- OFFICIAL PIEMR GUIDELINES DRAWER -->
       <details class="guidelines-box">
-        <summary>Official PIEMR Grading Scale &amp; Important Examination Guidelines</summary>
+        <summary>Official PIEMR Grading Scale &amp; Examination Guidelines</summary>
         <div class="guidelines-content">
           <ul class="guidelines-rules">
-            <li><strong>Grade Sheet Errors:</strong> Report any discrepancy to the Controller of Examinations (COE), PIEMR within <strong>15 days</strong> along with the original grade sheet.</li>
-            <li><strong>Revaluation Policy:</strong> Revaluation is allowed in <strong>theory papers only</strong>.</li>
-            <li><strong>Grade Sheet Notations:</strong> <code>#</code> = Grace in subject(s) &bull; <code>&raquo;</code> = Carried forward grade from previous exam &bull; <code>&Phi;</code> = Cancelled under Unfair Means (UFM).</li>
-            <li><strong>Rounding Rule:</strong> Based on absolute marking system rounded to the nearest integer.</li>
-            <li><strong>Formulas:</strong> SGPA = &Sigma;(c<sub>i</sub>&middot;p<sub>i</sub>) / &Sigma;c<sub>i</sub> &bull; CGPA = &Sigma;(SG<sub>j</sub>&middot;NC<sub>j</sub>) / &Sigma;NC<sub>j</sub> &bull; Equivalent Percentage = CGPA &times; 10.</li>
+            <li><strong>Grade Sheet Errors:</strong> Report discrepancies to Controller of Examinations (COE), PIEMR within <strong>15 days</strong> with original grade sheet.</li>
+            <li><strong>Revaluation Policy:</strong> Allowed in <strong>theory papers only</strong>.</li>
+            <li><strong>Notations:</strong> <code>#</code> Grace &bull; <code>&raquo;</code> Carried forward from previous exam &bull; <code>&Phi;</code> Cancelled under UFM.</li>
+            <li><strong>Rounding Rule:</strong> Absolute marking system rounded to the nearest integer.</li>
+            <li><strong>Formulas:</strong> SGPA = &Sigma;(c<sub>i</sub>&middot;p<sub>i</sub>)/&Sigma;c<sub>i</sub> &bull; CGPA = &Sigma;(SG<sub>j</sub>&middot;NC<sub>j</sub>)/&Sigma;NC<sub>j</sub> &bull; Equivalent % = CGPA &times; 10.</li>
           </ul>
           <div class="guidelines-table-wrap">
             <table class="guidelines-table">
@@ -177,8 +297,8 @@
                 <tr>
                   <th>Grade</th>
                   <th>% Marks*</th>
-                  <th>Grade Point</th>
-                  <th>Performance Description</th>
+                  <th>GP</th>
+                  <th>Description</th>
                 </tr>
               </thead>
               <tbody>
@@ -188,8 +308,8 @@
                 <tr><td>B</td><td>61&ndash;70</td><td>7</td><td>Good</td></tr>
                 <tr><td>C+</td><td>51&ndash;60</td><td>6</td><td>Average</td></tr>
                 <tr><td>C</td><td>41&ndash;50</td><td>5</td><td>Satisfactory</td></tr>
-                <tr><td>D</td><td>31&ndash;40 (B.Tech.)</td><td>4</td><td>Marginal (B.Tech.)</td></tr>
-                <tr><td>F / I / W</td><td>&lt;31 / &mdash;</td><td>0</td><td>Fail / Incomplete / Withdrawal</td></tr>
+                <tr><td>D</td><td>31&ndash;40 (B.Tech.) / 40 Only (M.Tech.)</td><td>4</td><td>Marginal</td></tr>
+                <tr><td>F / I / W</td><td>Fail / Incomplete / Withdrawal</td><td>0</td><td>No Credit Earned</td></tr>
               </tbody>
             </table>
           </div>
@@ -197,16 +317,18 @@
       </details>
     </section>
 
-    <!-- 3. CONTACT HOURS ATTENDANCE -->
+    <!-- 3. REGULAR ATTENDANCE TRACKER -->
     <section class="panel" aria-labelledby="attendance-heading">
       <div class="section-header">
         <div>
-          <h2 id="attendance-heading">Attendance Tracker (28 Contact Hours / Week)</h2>
-          <p class="muted">Track lectures, tutorials, and labs per subject to stay safely above 75%.</p>
+          <h2 id="attendance-heading">Attendance Tracker (<span id="total-weekly-hours">28</span> Contact Hours / Week)</h2>
+          <p class="muted">
+            Tracks regular attendance for the active branch scheme and automatically applies approved replacement / duty-leave entries below.
+          </p>
         </div>
         <div class="attendance-summary">
-          <span>Overall Attendance: <strong id="attendance-overall-pct">0.0%</strong></span>
-          <div class="progress-track small-track">
+          <span>Regular: <strong id="attendance-regular-pct">0.0%</strong> &bull; Effective: <strong id="attendance-overall-pct">0.0%</strong></span>
+          <div class="progress-track">
             <div id="attendance-overall-bar" class="progress-fill" style="width: 0%;"></div>
           </div>
         </div>
@@ -215,18 +337,109 @@
       <div id="attendance-grid" class="attendance-grid"></div>
     </section>
 
-    <!-- 4. ACADEMIC DEADLINES -->
+    <!-- 4. REPLACEMENT & DUTY-LEAVE ATTENDANCE SECTION -->
+    <section class="panel" aria-labelledby="replacement-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="replacement-heading">Replacement &amp; Duty-Leave Attendance</h2>
+          <p class="muted">
+            Log duty leaves (hackathons, medical, events) that replace missed classes, or extra makeup/remedial sessions. Approved entries boost effective attendance live.
+          </p>
+        </div>
+        <div class="kpi-strip">
+          <div class="metric-box">
+            <span class="metric-label">Duty Leave (Appr.)</span>
+            <strong id="rep-duty-hrs" class="metric-value">0</strong>
+            <small class="metric-sub">Replaces absent</small>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Makeup (Appr.)</span>
+            <strong id="rep-makeup-hrs" class="metric-value">0</strong>
+            <small class="metric-sub">Extra sessions</small>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Pending Hrs</span>
+            <strong id="rep-pending-hrs" class="metric-value">0</strong>
+            <small class="metric-sub">Awaiting sign-off</small>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Effective Boost</span>
+            <strong id="rep-boost-pct" class="metric-value">+0.0%</strong>
+            <small class="metric-sub">Over regular %</small>
+          </div>
+        </div>
+      </div>
+
+      <form id="replacement-form" class="rep-form no-print">
+        <div class="form-grid">
+          <label class="field">
+            <span>Subject *</span>
+            <select id="rep-subject" required></select>
+          </label>
+          <label class="field">
+            <span>Date *</span>
+            <input type="date" id="rep-date" required />
+          </label>
+          <label class="field">
+            <span>Replacement Type *</span>
+            <select id="rep-type" required>
+              <option value="duty">Duty Leave (Replaces Absent Mark)</option>
+              <option value="makeup">Extra / Remedial Makeup Class</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Classes / Hours *</span>
+            <input type="number" id="rep-classes" min="1" max="12" value="1" required />
+          </label>
+          <label class="field">
+            <span>Reason / Event *</span>
+            <input type="text" id="rep-reason" placeholder="e.g., SIH Hackathon / Medical / Club Event" required />
+          </label>
+          <label class="field">
+            <span>Approval Status</span>
+            <select id="rep-status">
+              <option value="Pending">Pending Approval</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </label>
+        </div>
+        <div class="rep-form-bottom">
+          <input type="text" id="rep-note" placeholder="Proof / Faculty Coordinator Sign-off Note (e.g., Duty leave approved by HOD)" />
+          <button type="submit" class="btn btn-primary">Add Replacement Entry</button>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table class="rep-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Subject</th>
+              <th>Type</th>
+              <th>Reason &amp; Proof Note</th>
+              <th>Classes</th>
+              <th>Status</th>
+              <th class="no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody id="replacement-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. ACADEMIC DEADLINES -->
     <section class="panel" aria-labelledby="deadlines-heading">
       <div class="section-header">
         <div>
           <h2 id="deadlines-heading">Assignments, Labs &amp; Exam Deadlines</h2>
-          <p class="muted">Log upcoming submissions, mid-sem dates, viva schedules, and micro-credential milestones.</p>
+          <p class="muted">Track submissions, mid-sem dates, viva schedules, and micro-credential milestones.</p>
         </div>
       </div>
 
       <form id="deadline-form" class="inline-form no-print">
         <select id="deadline-subject" aria-label="Select subject"></select>
-        <input type="text" id="deadline-title" placeholder="Task (e.g., Data Structures Lab 4 / Mid Sem-1)" required />
+        <input type="text" id="deadline-title" placeholder="Task (e.g., Lab File Submission / Mid Sem-1)" required />
         <input type="date" id="deadline-date" required />
         <button type="submit" class="btn btn-primary">Add Deadline</button>
       </form>
@@ -234,12 +447,12 @@
       <ul id="deadline-list" class="item-list"></ul>
     </section>
 
-    <!-- 5. PROJECTS, LABS & MICRO-CREDENTIAL SHOWCASE -->
+    <!-- 6. PROJECTS & PORTFOLIO -->
     <section class="panel" aria-labelledby="projects-heading">
       <div class="section-header">
         <div>
           <h2 id="projects-heading">Projects, Labs &amp; Micro-Credential Portfolio</h2>
-          <p class="muted">Showcase your Front End Web Dev builds, Java/OOPM labs, Micro Credential-I certificates, and hackathons.</p>
+          <p class="muted">Showcase coursework builds, core branch labs, certificates, and hackathons.</p>
         </div>
         <button id="toggle-add-project" class="btn btn-primary no-print" type="button">+ Add Entry</button>
       </div>
@@ -248,10 +461,10 @@
         <div class="form-grid">
           <input type="text" id="proj-title" placeholder="Project / Certificate Title" required />
           <select id="proj-category" required>
-            <option value="Front End Web Dev">Front End Web Dev (P25CS309)</option>
-            <option value="DSA & Java">DSA &amp; Java (P25CS304/306)</option>
-            <option value="OOPM">OOPM (P25CS305)</option>
-            <option value="Micro Credential-I">Micro Credential-I (P25BT308CS)</option>
+            <option value="Coursework / Lab">Coursework / Lab</option>
+            <option value="Web / Software">Web / Software</option>
+            <option value="Hardware / Core">Hardware / Core Branch</option>
+            <option value="Micro Credential">Micro Credential</option>
             <option value="AI & Research">AI &amp; Research</option>
             <option value="Hackathons">Hackathons</option>
           </select>
@@ -265,7 +478,7 @@
           <input type="text" id="proj-tech" placeholder="Skills / Tech (comma separated)" required />
           <input type="url" id="proj-repo" placeholder="GitHub / Certificate URL (optional)" />
         </div>
-        <textarea id="proj-summary" rows="2" placeholder="Short summary of what you built or learned..." required></textarea>
+        <textarea id="proj-summary" rows="2" placeholder="Short summary..." required></textarea>
         <textarea id="proj-notes" rows="2" placeholder="Architecture, key outcomes, or viva takeaways..." required></textarea>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary">Save Entry</button>
@@ -275,10 +488,10 @@
       <div class="controls-bar no-print">
         <div id="filter-tabs" class="filter-tabs" role="tablist">
           <button class="tab active" data-category="All" type="button">All</button>
-          <button class="tab" data-category="Front End Web Dev" type="button">Front End Web Dev</button>
-          <button class="tab" data-category="DSA & Java" type="button">DSA &amp; Java</button>
-          <button class="tab" data-category="OOPM" type="button">OOPM</button>
-          <button class="tab" data-category="Micro Credential-I" type="button">Micro Credential-I</button>
+          <button class="tab" data-category="Coursework / Lab" type="button">Coursework / Lab</button>
+          <button class="tab" data-category="Web / Software" type="button">Web / Software</button>
+          <button class="tab" data-category="Hardware / Core" type="button">Hardware / Core</button>
+          <button class="tab" data-category="Micro Credential" type="button">Micro Credential</button>
           <button class="tab" data-category="AI & Research" type="button">AI &amp; Research</button>
           <button class="tab" data-category="Hackathons" type="button">Hackathons</button>
         </div>
@@ -296,18 +509,18 @@
       <div id="project-grid" class="card-grid"></div>
     </section>
 
-    <!-- 6. STUDY CHECKLIST, HABITS & PERSONAL ROUTINE -->
+    <!-- 7. STUDY CHECKLIST, HABITS & ROUTINE -->
     <section class="panel" aria-labelledby="routine-heading">
       <div class="section-header">
         <div>
           <h2 id="routine-heading">Syllabus Study Tracker, Habits &amp; Daily Routine</h2>
-          <p class="muted">Customize your coding practice, semester syllabus goals, and personal routine.</p>
+          <p class="muted">Customize your practice counter, semester syllabus goals, and personal routine.</p>
         </div>
       </div>
 
       <div class="three-col">
         <div class="subcard">
-          <h3>Coding &amp; Syllabus Prep</h3>
+          <h3>Practice &amp; Syllabus Prep</h3>
           <div class="counter-row">
             <span>Practice Problems Solved</span>
             <div class="counter-controls no-print">
@@ -326,7 +539,7 @@
             </div>
           </div>
           <form id="study-form" class="mini-add-form no-print">
-            <input type="text" id="study-input" placeholder="Add topic (e.g., Trees in DSA)" required />
+            <input type="text" id="study-input" placeholder="Add topic..." required />
             <button type="submit" class="btn-icon" aria-label="Add topic">+</button>
           </form>
           <ul id="study-list" class="checklist"></ul>
@@ -338,7 +551,7 @@
             <span class="badge">Streak: <strong id="habit-streak">0</strong>d</span>
           </div>
           <form id="habit-form" class="mini-add-form no-print">
-            <input type="text" id="habit-input" placeholder="Add habit (e.g., Gym / Reading)" required />
+            <input type="text" id="habit-input" placeholder="Add habit..." required />
             <button type="submit" class="btn-icon" aria-label="Add habit">+</button>
           </form>
           <ul id="habit-list" class="checklist"></ul>
@@ -356,11 +569,11 @@
             </label>
             <label>
               <span>College Hours / Lunch</span>
-              <input type="text" id="routine-college" placeholder="e.g., Lectures, Java/FEWD labs, lunch" />
+              <input type="text" id="routine-college" placeholder="e.g., Lectures, labs, lunch" />
             </label>
             <label>
               <span>Evening Prep / Hobby</span>
-              <input type="text" id="routine-evening" placeholder="e.g., DSA practice, sports, snack" />
+              <input type="text" id="routine-evening" placeholder="e.g., Practice, sports, snack" />
             </label>
             <label>
               <span>Night Study / Dinner</span>
@@ -378,7 +591,7 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span id="footer-student">B.Tech CSE Semester-III Academic Hub (PIEMR 2025&ndash;26 Scheme)</span>
+      <span id="footer-student">PIEMR Multi-Branch Academic Hub</span>
       <a id="footer-github" href="#" target="_blank" rel="noopener noreferrer" class="hidden">Portfolio / GitHub</a>
     </div>
   </footer>
